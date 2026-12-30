@@ -54,6 +54,11 @@ dialog{border:0;padding:12px;border-radius:14px;max-width:min(94vw,720px);max-he
 @media(min-width:801px){.nav::after{content:'';flex:none;width:60px}#menu{justify-content:safe center}#menu a{padding:19px clamp(10px,2vw,26px) 15px;font-size:17px}}
 .month i,.week i{border-radius:7px 7px 0 0}.month{gap:6px}.month b{font-size:15px;font-weight:700}
 @media(min-width:801px){.wide{grid-template-columns:minmax(0,1fr);gap:26px}.wide .kr{display:flex;align-items:flex-end;gap:40px}.wide .kr>div:nth-child(2){padding-bottom:12px}.wide .go{margin:0 0 14px auto}}
+.rv{opacity:0;transform:translateY(18px)}.rv.on{opacity:1;transform:none;transition:opacity .7s ease-out,transform .7s ease-out}
+@media(max-width:800px){.dow{display:none}}
+.dh{display:flex;align-items:baseline;justify-content:space-between}
+@media(min-width:801px){.two.fit{grid-template-rows:auto auto;row-gap:34px;padding:44px 0 52px}.fit>div{display:contents}.fit section{padding:0!important}.fit>div>section{grid-column:1;display:flex;flex-direction:column}.fit>section{grid-column:2;grid-row:1/3;display:grid;grid-template-rows:subgrid}
+.fit .w{flex:1;margin-top:0;min-height:36px}.fit>div>section>h2{margin-bottom:10px}.fit .dh{height:44px;align-items:center;border-bottom:1px solid var(--line)}.fit table{margin-top:0}.fit th{height:44px;padding-block:0}}
 .wkp{justify-content:space-between;margin-bottom:14px}
 #line{display:block;width:100%;height:190px;margin-top:14px}#line text{font:500 13px "Pretendard Variable",Pretendard,sans-serif;text-anchor:middle;fill:var(--soft)}#line .v{font-weight:700;font-size:15px;fill:#000}
 .ax{stroke:var(--line)}.ln{fill:none;stroke:var(--blue);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}#line circle{fill:#fff;stroke:var(--blue);stroke-width:3}
@@ -95,11 +100,11 @@ table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:right
 </style>
 <main class="in" id="main"></main>
 <style>
-footer{background:#e8f0ff;color:#333;padding:76px 0 60px;margin-top:28px}footer p{line-height:1.5}
-.ft{padding-bottom:60px;border-bottom:1px solid rgb(51 51 51/.2)}.ft b{display:block;font-size:24px;font-weight:600;line-height:1.4;letter-spacing:0;margin:10px 0 6px}
+footer{background:#e8f0ff;color:#333;padding:46px 0 36px;margin-top:60px}footer p{line-height:1.5}
+.ft{padding-bottom:30px;border-bottom:1px solid rgb(51 51 51/.2)}.ft b{display:block;font-size:24px;font-weight:600;line-height:1.4;letter-spacing:0;margin:10px 0 6px}
 footer small{display:block;font-size:13px}.ft p{font-size:16px}
-.fb{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:40px}.fb p{font-size:17px;font-weight:700;margin-top:2px}.fb>:last-child{text-align:right;flex:none}.fb>:last-child p{font-size:14px}.cp{margin-top:32px}
-@media(max-width:800px){footer{padding:60px 0 52px}.ft{padding-bottom:44px}.ft b{font-size:20px}.ft p{font-size:15px}.fb p{font-size:16px}.fb{flex-direction:column;align-items:flex-start;gap:16px}.fb>:last-child{text-align:left}}
+.fb{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:24px}.fb p{font-size:17px;font-weight:700;margin-top:2px}.fb>:last-child{text-align:right;flex:none}.fb>:last-child p{font-size:14px}.cp{margin-top:18px}
+@media(max-width:800px){footer{padding:38px 0 32px;margin-top:48px}.ft{padding-bottom:26px}.ft b{font-size:20px}.ft p{font-size:15px}.fb p{font-size:16px}.fb{flex-direction:column;align-items:flex-start;gap:16px}.fb>:last-child{text-align:left}}
 </style>
 <footer><div class="in"><div class="ft"><small>WITHSM MARKETING PROJECT</small><b>네이버플레이스 성과관리 시스템</b><p>데이터로 확인하는 성과, 함께 만들어가는 성장.</p></div>
 <div class="fb"><div><small>PLANNING · DESIGN · DEVELOPMENT</small><p>오다빈 | Marketing</p></div><div><small>INTERNAL USE ONLY</small><p>Ver. 1.0</p></div></div><small class="cp">© 2027 WITHSM. All rights reserved.</small></div></footer>
@@ -155,6 +160,10 @@ function best(){let l=data.best.filter(b=>b.m===month);if(!l.length&&month===tod
 if(/^#store-/.test(location.hash))$('intro').hidden=true;
 const EXT=['.jpg','.png','.jpeg','.webp','.JPG','.PNG'];
 function photos(){document.querySelectorAll('.ph img').forEach(g=>{let k=0;const L=g.dataset.f.split('|').flatMap(f=>EXT.map(e=>f+e)),go=()=>{g.src=L[k++]};g.onerror=()=>{if(k<L.length)go();else g.parentNode.outerHTML='<p class="none">이미지 준비 중</p>'};g.parentNode.onclick=()=>{$('big').src=g.src;$('zoom').showModal()};go()})}
+// 스크롤하면 살짝 떠오르며 나타나는 효과 (처음 열 때와 매장을 바꿀 때만)
+let rise=null;function reveal(){rise?.disconnect();const l=document.querySelectorAll('main section,footer .in');if(calm.matches||!('IntersectionObserver'in window))return;
+ rise=new IntersectionObserver(e=>{for(const x of e)if(x.isIntersecting){rise.unobserve(x.target);x.target.classList.add('on')}},{threshold:.06,rootMargin:'0px 0px -6% 0px'});
+ l.forEach(x=>{x.classList.remove('on');x.classList.add('rv');rise.observe(x)})}
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:800px)');let seen=null,week=null,pts=[];
 // 매장 총 리뷰 = 매장 탭의 기존 리뷰 수 + 기준일 다음 날부터 기록한 리뷰 (기준일이 없으면 기록 전체)
 function total(i,full){const h=data.shops[i],a=full?h.since:'',am=a.slice(0,7);let t=full?h.base:0;for(const m of new Set([...Object.keys(data.days).map(d=>d.slice(0,7)),...Object.keys(data.months)])){if(a&&m<am)continue;if(a&&m===am){for(const d in data.days)if(d.startsWith(m)&&d>a)t+=data.days[d][i]||0}else t+=mOne(m,i)||0}return t}
@@ -189,14 +198,16 @@ function render(anim){
  $('cols').classList.remove('play');if(anim){void $('cols').offsetWidth;$('cols').classList.add('play')}
  const wv=wks.map(w=>wk(w,ix)),wm=Math.max(1,...wv),any=Object.keys(data.days).some(d=>d.startsWith(month));
  const weeks=any?`<section><h2>주간 합계</h2>${wks.map((w,i)=>`<div class="w"><span>${md(w)}~${md(add(w,6))}</span><div class="bar"><i class="${w===thisW?'cur':''}" style="width:${wv[i]/wm*100}%"></i></div><b>${N(wv[i])}건</b></div>`).join('')}</section>`:'';
+ const dv=Array(7).fill(0);if(s>=0)for(const d in data.days)dv[(D(d).getDay()+6)%7]+=dsum(d,ix);const dm=Math.max(...dv);
+ const dow=s>=0&&dm?`<section class="dow"><div class="dh"><h2>요일별 포토리뷰</h2><p class="lead">${pts0()}부터</p></div>${dv.map((v,i)=>`<div class="w"><span>${'월화수목금토일'[i]}요일</span><div class="bar"><i class="${v===dm?'one':''}" style="width:${v/dm*100}%"></i></div><b>${N(v)}건</b></div>`).join('')}</section>`:'';
  const ms=[];for(let m=hi;m>=lo&&ms.length<12;m=addM(m,-1))ms.push(m);
  pts=ms.map(m=>({m,v:mSum(m,ix)})).reverse();
- const months=`<section><h2>월별 합계와 증가율</h2>${s<0?'':'<svg id="line" class="seen" role="img" aria-label="월별 포토리뷰 합계 꺾은선 그래프"></svg>'}<table><thead><tr><th>월</th><th>합계</th><th>증가율</th>${off?'':`<th>${s<0?'달성 매장':'점수'}</th>`}</tr></thead><tbody>${ms.map(m=>{const v=mSum(m,ix);return`<tr><td>${m.slice(2,4)}년 ${+m.slice(5)}월</td><td><b>${v===null?'–':N(v)+'건'}</b></td><td>${rate(m,ix)}</td>${off?'':`<td>${v===null||!rule(m)?'–':s<0?`${ei.filter(i=>pt(m,mOne(m,i)||0)>0).length}/${ei.length}곳`:pt(m,v)+'점'}</td>`}</tr>`}).join('')}</tbody></table></section>`;
+ const months=`<section><div><h2>월별 합계와 증가율</h2>${s<0?'':'<svg id="line" class="seen" role="img" aria-label="월별 포토리뷰 합계 꺾은선 그래프"></svg>'}</div><table><thead><tr><th>월</th><th>합계</th><th>증가율</th>${off?'':`<th>${s<0?'달성 매장':'점수'}</th>`}</tr></thead><tbody>${ms.map(m=>{const v=mSum(m,ix);return`<tr><td>${m.slice(2,4)}년 ${+m.slice(5)}월</td><td><b>${v===null?'–':N(v)+'건'}</b></td><td>${rate(m,ix)}</td>${off?'':`<td>${v===null||!rule(m)?'–':s<0?`${ei.filter(i=>pt(m,mOne(m,i)||0)>0).length}/${ei.length}곳`:pt(m,v)+'점'}</td>`}</tr>`}).join('')}</tbody></table></section>`;
  let first='';
  if(s<0){const o=ix.map(i=>({i,v:mOne(month,i)})).sort((x,y)=>(y.v??-1)-(x.v??-1)||x.i-y.i),top=Math.max(1,...o.map(x=>x.v||0)),tp=tops(month),hl=champ()+best();
   first=(hl?`<section class="hl">${hl}</section>`:'')+`<section><h2>${+month.slice(5)}월 매장별 현황</h2><div style="margin-top:8px">${o.map(({i,v})=>`<a class="shop" href="#store-${i+1}"><b class="n">${tp.includes(i)?STAR:''}${E(data.shops[i].name)}${tp.includes(i)?'<span class="pill">1등 매장</span>':''}</b><div class="bar"><i class="${tp.includes(i)?'one':ev(i)&&pt(month,v||0)?'cur':''}" style="width:${(v||0)/top*100}%"></i></div><b>${v===null?'–':N(v)+'건'}</b><b>${!ev(i)||pt(month,v||0)===null||v===null?'–':pt(month,v)+'점'}</b><em>${!ev(i)?'인사평가 미해당':!rule(month)?'':v===null&&!cur?'기록 없음':need(month,v||0)}</em></a>`).join('')}</div></section>`}
  else if(!off){const u=rule(month),p=pt(month,c);if(u)first=`<section><h2>인사평가 점수</h2><div class="steps seen">${u.th.map((t,i)=>`<div style="--n:${i}" class="${i<p?'on':i===p?'nx':''}"><b>${i+1}점</b>${t}건${i<p?'<br>달성':`<br>${t-c}건 남음`}</div>`).join('')}</div></section>`}
- $('main').innerHTML=first+`<div class="two">${weeks}${months}</div>`;drawLine();photos();
+ $('main').innerHTML=first+`<div class="two${weeks&&dow?' fit':''}"><div>${weeks}${dow}</div>${months}</div>`;drawLine();photos();if(anim===2)reveal();
  seen?.disconnect();const el=document.querySelectorAll('.seen');
  if(anim&&el.length&&!calm.matches&&'IntersectionObserver'in window){seen=new IntersectionObserver(e=>{for(const x of e)if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.replace('wait','fill')}},{threshold:.5});el.forEach(x=>{x.classList.add('wait');seen.observe(x)})}
  $('src').textContent=!data.sample&&data.stamp?`마지막 입력 ${new Date(Date.UTC(1899,11,30)+Math.round(data.stamp*1440)*6e4).toISOString().slice(0,16).replace('T',' ').replace(/-/g,'.')}`:'';
@@ -206,10 +217,10 @@ async function load(){let d,ok=true,why='';
  try{d=await get(`https://docs.google.com/spreadsheets/d/${SHEET}/export?format=xlsx&t=${Date.now()}`)}catch(e){ok=false;why=e.message||''}
  if(!d&&!loaded)try{const r=await fetch(FILE);if(r.ok)d=parse(await r.arrayBuffer())}catch{}
  if(!d){if(!loaded)$('note').textContent='구글 시트 불러오기 실패 · 인터넷 연결 확인';return}
- const g=JSON.stringify(d);if(loaded&&g===sig&&live===ok)return;const fresh=!loaded;data=d;sig=g;live=ok;loaded=true;render(fresh)}
+ const g=JSON.stringify(d);if(loaded&&g===sig&&live===ok)return;const fresh=!loaded;data=d;sig=g;live=ok;loaded=true;render(fresh?2:false)}
 $('prev').onclick=()=>{month=addM(month,-1);week=null;render(true)};$('next').onclick=()=>{month=addM(month,1);week=null;render(true)};
 const turn=n=>{week=add(week,n*7);render(false);$('cols').classList.add('play')};$('wp').onclick=()=>turn(-1);$('wn').onclick=()=>turn(1);
 phone.addEventListener('change',()=>render(false));addEventListener('resize',drawLine);$('zoom').onclick=e=>{if(e.target.tagName!=='BUTTON')$('zoom').close()};
-addEventListener('hashchange',()=>{week=null;render(true);scrollTo(0,0)});
+addEventListener('hashchange',()=>{week=null;scrollTo(0,0);render(2)});
 load();setInterval(()=>{if(!document.hidden)load()},60000);
 }</script></body></html>
