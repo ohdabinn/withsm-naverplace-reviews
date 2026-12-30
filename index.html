@@ -123,8 +123,10 @@ function parse(buf){const wb=XLSX.read(buf),sh=n=>{if(!wb.Sheets[n])throw Error(
  const grid=(name,to,cut)=>sh(name).slice(1).forEach((r,y)=>{const k=toDate(r[0]).slice(0,cut);if(!k)return;shops.forEach((_,i)=>{const v=r[i+1];if(v===null||v===undefined||v==='')return;const n=Number(v);if(!Number.isInteger(n)||n<0){o.bad.push(`${name} ${String.fromCharCode(66+i)}${y+2}`);return}(to[k]??={})[i]=n})});
  const dl=sh('매일기록'),sc=(dl[0]||[]).findIndex(v=>String(v).startsWith('입력 시각'));if(sc>0)dl.slice(1).forEach(r=>{if(typeof r[sc]==='number'&&r[sc]>o.stamp)o.stamp=r[sc]});
  grid('매일기록',o.days,10);grid('월합계',o.months,7);
- // 베스트리뷰 탭(없어도 됨): 월 | 매장 | 한 줄 소개. 이미지는 best-2026-12.jpg 처럼 월 이름으로 GitHub에 올립니다.
- if(wb.Sheets['베스트리뷰']){const k={};o.best=sh('베스트리뷰').slice(1).map(r=>({m:toDate(r[0]).slice(0,7),shop:String(r[1]??'').trim(),text:String(r[2]??'').trim()})).filter(b=>b.m).map(b=>{k[b.m]=(k[b.m]||0)+1;return{...b,file:'best-'+b.m+(k[b.m]>1?'-'+k[b.m]:'')}})}
+ // 베스트리뷰 탭(없어도 됨): 월 | 매장. 사진 이름은 '12 best_오치' 처럼 월과 매장으로 GitHub에 올립니다.
+ if(wb.Sheets['베스트리뷰']){const k={},y={};o.best=sh('베스트리뷰').slice(1).map(r=>({m:toDate(r[0]).slice(0,7),shop:String(r[1]??'').trim()})).filter(b=>b.m&&b.shop).sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0).map(b=>{
+  const s=b.shop.replace(/점$/,''),id=b.m+s,n=k[id]=(k[id]||0)+1,x=n>1?n:'',mm=b.m.slice(5),plain=[`${+mm} best_${s}${x}`,`${mm} best_${s}${x}`,`${+mm}_best_${s}${x}`,`${+mm} best_${s}점${x}`],full=[`${b.m} best_${s}${x}`],again=y[mm+s]&&y[mm+s]!==b.m;y[mm+s]=b.m;
+  return{...b,files:[...new Set(again?[...full,...plain]:[...plain,...full])].map(encodeURIComponent)}})}
  o.rules=sh('점수기준').slice(1).map(r=>({from:toDate(r[0]).slice(0,7),th:r.slice(1,6).filter(v=>typeof v==='number'&&v>0)})).filter(r=>r.from&&r.th.length).sort((a,b)=>a.from<b.from?-1:1);
  // 기록이 있는 달은 빈칸을 0건으로 봅니다 (가장 최근 기록일까지).
  const ks=Object.keys(o.days).sort(),end=ks[ks.length-1];
@@ -148,11 +150,11 @@ const tops=m=>{const v=all().map(i=>mOne(m,i)||0),x=Math.max(0,...v);return x?al
 function champ(){const t=tops(month);if(!t.length)return'';const v=mOne(month,t[0]),rest=all().filter(i=>!t.includes(i)).map(i=>({i,v:mOne(month,i)||0})).sort((a,b)=>b.v-a.v)[0];
  return`<div class="champ"><p class="tag">${STAR}${+month.slice(5)}월 ${t.length>1?'공동 ':''}1등 매장</p><p class="cn">${t.map(i=>`<a href="#store-${i+1}">${E(data.shops[i].name)}</a>`).join(' · ')}</p><p class="cv">${N(v)}<small>건</small></p>${t.length===1&&rest?`<p class="sub">2등 ${E(data.shops[rest.i].name)}과 ${v-rest.v}건 차이</p>`:''}</div>`}
 function best(){let l=data.best.filter(b=>b.m===month);if(!l.length&&month===today().slice(0,7)){const m=data.best.map(b=>b.m).filter(m=>m<month).sort().pop();l=data.best.filter(b=>b.m===m)}
- const m=l.length?l[0].m:month,fig=l.map(b=>`<figure><button type="button" class="ph" aria-label="${E(b.shop)} 베스트 포토리뷰 크게 보기"><img data-f="${b.file}" alt="${E(b.shop)} 베스트 포토리뷰"></button><figcaption><b>${E(b.shop)}</b>${b.text?`<span>${E(b.text)}</span>`:''}</figcaption></figure>`).join('')||'<figure><p class="none">등록 예정</p></figure>'.repeat(2);
+ const m=l.length?l[0].m:month,fig=l.map(b=>`<figure><button type="button" class="ph" aria-label="${E(b.shop)} 베스트 포토리뷰 크게 보기"><img data-f="${b.files.join('|')}" alt="${E(b.shop)} 베스트 포토리뷰"></button><figcaption><b>${E(b.shop)}</b></figcaption></figure>`).join('')||'<figure><p class="none">등록 예정</p></figure>'.repeat(2);
  return`<div class="best"><p class="tag">${STAR}${+m.slice(5)}월 베스트 포토리뷰</p><div class="phs">${fig}</div></div>`}
 if(/^#store-/.test(location.hash))$('intro').hidden=true;
 const EXT=['.jpg','.png','.jpeg','.webp','.JPG','.PNG'];
-function photos(){document.querySelectorAll('.ph img').forEach(g=>{let k=0;const go=()=>{g.src=g.dataset.f+EXT[k++]};g.onerror=()=>{if(k<EXT.length)go();else g.parentNode.outerHTML='<p class="none">이미지 준비 중</p>'};g.parentNode.onclick=()=>{$('big').src=g.src;$('zoom').showModal()};go()})}
+function photos(){document.querySelectorAll('.ph img').forEach(g=>{let k=0;const L=g.dataset.f.split('|').flatMap(f=>EXT.map(e=>f+e)),go=()=>{g.src=L[k++]};g.onerror=()=>{if(k<L.length)go();else g.parentNode.outerHTML='<p class="none">이미지 준비 중</p>'};g.parentNode.onclick=()=>{$('big').src=g.src;$('zoom').showModal()};go()})}
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:800px)');let seen=null,week=null,pts=[];
 // 매장 총 리뷰 = 매장 탭의 기존 리뷰 수 + 기준일 다음 날부터 기록한 리뷰 (기준일이 없으면 기록 전체)
 function total(i,full){const h=data.shops[i],a=full?h.since:'',am=a.slice(0,7);let t=full?h.base:0;for(const m of new Set([...Object.keys(data.days).map(d=>d.slice(0,7)),...Object.keys(data.months)])){if(a&&m<am)continue;if(a&&m===am){for(const d in data.days)if(d.startsWith(m)&&d>a)t+=data.days[d][i]||0}else t+=mOne(m,i)||0}return t}
