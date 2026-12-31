@@ -130,9 +130,9 @@ function parse(buf){const wb=XLSX.read(buf),sh=n=>{if(!wb.Sheets[n])throw Error(
  const dl=sh('매일기록'),sc=(dl[0]||[]).findIndex(v=>String(v).startsWith('입력 시각'));if(sc>0)dl.slice(1).forEach(r=>{if(typeof r[sc]==='number'&&r[sc]>o.stamp)o.stamp=r[sc]});
  grid('매일기록',o.days,10);grid('월합계',o.months,7);
  // 베스트리뷰 탭(없어도 됨): 월 | 매장. 사진 이름은 '12 best_오치' 처럼 월과 매장으로 GitHub에 올립니다.
- if(wb.Sheets['베스트리뷰']){const k={},y={};o.best=sh('베스트리뷰').slice(1).map(r=>({m:toDate(r[0]).slice(0,7),shop:String(r[1]??'').trim()})).filter(b=>b.m&&b.shop).sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0).map(b=>{
-  const s=b.shop.replace(/점$/,''),id=b.m+s,n=k[id]=(k[id]||0)+1,x=n>1?n:'',mm=b.m.slice(5),plain=[`${+mm} best_${s}${x}`,`${mm} best_${s}${x}`,`${+mm}_best_${s}${x}`,`${+mm} best_${s}점${x}`],full=[`${b.m} best_${s}${x}`],again=y[mm+s]&&y[mm+s]!==b.m;y[mm+s]=b.m;
-  return{...b,files:[...new Set(again?[...full,...plain]:[...plain,...full])].map(encodeURIComponent)}})}
+ if(wb.Sheets['베스트리뷰']){const k={},y={};o.best=sh('베스트리뷰').slice(1).map(r=>({m:toDate(r[0]).slice(0,7),shop:String(r[1]??'').trim()})).filter(b=>b.m&&b.shop).sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0).map((b,_,l)=>{
+  const s=b.shop.replace(/점$/,''),id=b.m+s,n=k[id]=(k[id]||0)+1,x=n>1?n:'',mm=b.m.slice(5),num=[`${+mm} best_${s} (${n})`,`${+mm} best_${s}(${n})`],plain=[`${+mm} best_${s}${x}`,`${mm} best_${s}${x}`,`${+mm}_best_${s}${x}`,`${+mm} best_${s}점${x}`],full=[`${b.m} best_${s}${x}`,`${b.m} best_${s} (${n})`],many=l.filter(z=>z.m===b.m&&z.shop.replace(/점$/,'')===s).length>1,again=y[mm+s]&&y[mm+s]!==b.m;y[mm+s]=b.m;
+  return{...b,files:[...new Set(again?[...full,...plain]:many?[...num,...plain,...full]:[...plain,...num,...full])].map(encodeURIComponent)}})}
  o.rules=sh('점수기준').slice(1).map(r=>({from:toDate(r[0]).slice(0,7),th:r.slice(1,6).filter(v=>typeof v==='number'&&v>0)})).filter(r=>r.from&&r.th.length).sort((a,b)=>a.from<b.from?-1:1);
  // 기록이 있는 달은 빈칸을 0건으로 봅니다 (가장 최근 기록일까지).
  const ks=Object.keys(o.days).sort(),end=ks[ks.length-1];
